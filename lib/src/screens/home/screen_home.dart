@@ -123,7 +123,7 @@ class _ScreenHomeState extends State<ScreenHome> {
 
   double _calculateCurrentLevel() {
     final nowMs = DateTime.now().millisecondsSinceEpoch;
-    const baseHalfLifeMs = 40 * 60 * 60 * 1000.0;
+    const baseHalfLifeMs = 80 * 60 * 60 * 1000.0;
     const alkalineMultiplier = 0.2; // 80% clearance reduction -> 20% clearance
 
     var total = 0.0;
