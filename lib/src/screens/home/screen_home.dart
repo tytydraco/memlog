@@ -40,15 +40,53 @@ class _ScreenHomeState extends State<ScreenHome> {
   Future<void> _addNewEntry() async {
     final controller = TextEditingController();
     var isAlkalineUrine = false;
+    var selectedDateTime = DateTime.now();
+    var isSubmitted = false;
     String? errorText;
 
+    String formatDateTime(DateTime dt) {
+      final month = dt.month.toString().padLeft(2, '0');
+      final day = dt.day.toString().padLeft(2, '0');
+      final hour = dt.hour.toString().padLeft(2, '0');
+      final minute = dt.minute.toString().padLeft(2, '0');
+      return '${dt.year}-$month-$day $hour:$minute';
+    }
+
     try {
-      final result = await showDialog<(double dosage, bool isAlkalineUrine)>(
+      final entry = await showDialog<ModelEntry>(
         context: context,
         builder: (dialogContext) {
           return StatefulBuilder(
             builder: (context, setDialogState) {
+              Future<void> pickDateTime() async {
+                final pickedDate = await showDatePicker(
+                  context: context,
+                  initialDate: selectedDateTime,
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime(2100),
+                );
+                if (pickedDate == null || !context.mounted) return;
+
+                final pickedTime = await showTimePicker(
+                  context: context,
+                  initialTime: TimeOfDay.fromDateTime(selectedDateTime),
+                );
+                if (pickedTime == null) return;
+
+                setDialogState(() {
+                  selectedDateTime = DateTime(
+                    pickedDate.year,
+                    pickedDate.month,
+                    pickedDate.day,
+                    pickedTime.hour,
+                    pickedTime.minute,
+                  );
+                });
+              }
+
               void submit() {
+                if (isSubmitted) return;
+
                 final normalized = controller.text.trim().replaceAll(',', '.');
                 final parsed = double.tryParse(normalized);
 
@@ -59,7 +97,16 @@ class _ScreenHomeState extends State<ScreenHome> {
                   return;
                 }
 
-                Navigator.pop(dialogContext, (parsed, isAlkalineUrine));
+                isSubmitted = true;
+                Navigator.pop(
+                  dialogContext,
+                  ModelEntry(
+                    dosage: parsed,
+                    isAlkalineUrine: isAlkalineUrine,
+                    millisecondsSinceEpoch:
+                        selectedDateTime.millisecondsSinceEpoch,
+                  ),
+                );
               }
 
               return AlertDialog(
@@ -73,6 +120,7 @@ class _ScreenHomeState extends State<ScreenHome> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
+                      textInputAction: TextInputAction.done,
                       decoration: InputDecoration(
                         hintText: '10mg',
                         errorText: errorText,
@@ -83,6 +131,14 @@ class _ScreenHomeState extends State<ScreenHome> {
                         }
                       },
                       onSubmitted: (_) => submit(),
+                    ),
+                    const SizedBox(height: 12),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.schedule),
+                      title: const Text('Timestamp'),
+                      subtitle: Text(formatDateTime(selectedDateTime)),
+                      onTap: pickDateTime,
                     ),
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
@@ -98,7 +154,11 @@ class _ScreenHomeState extends State<ScreenHome> {
                 ),
                 actions: [
                   TextButton(
-                    onPressed: () => Navigator.pop(dialogContext),
+                    onPressed: () {
+                      if (isSubmitted) return;
+                      isSubmitted = true;
+                      Navigator.pop(dialogContext);
+                    },
                     child: const Text('Cancel'),
                   ),
                   TextButton(onPressed: submit, child: const Text('Add')),
@@ -109,15 +169,17 @@ class _ScreenHomeState extends State<ScreenHome> {
         },
       );
 
-      if (result == null || !mounted) return;
+      if (entry == null || !mounted) return;
 
-      final (dosage, alkalineUrine) = result;
-      await addEntry(isAlkalineUrine: alkalineUrine, dosage: dosage);
+      await addEntry(entry);
       if (!mounted) return;
 
       setState(() {});
     } finally {
-      controller.dispose();
+      // Let the dialog route finish tearing down before disposing the controller.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        controller.dispose();
+      });
     }
   }
 

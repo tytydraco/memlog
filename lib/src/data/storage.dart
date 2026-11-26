@@ -53,19 +53,8 @@ Future<void> importEntries() async {
 }
 
 /// Add a memantine log entry.
-Future<void> addEntry({
-  required bool isAlkalineUrine,
-  required double dosage,
-}) async {
+Future<void> addEntry(ModelEntry entry) async {
   await initialize();
-
-  final millisecondsSinceEpoch = DateTime.now().millisecondsSinceEpoch;
-
-  final entry = ModelEntry(
-    millisecondsSinceEpoch: millisecondsSinceEpoch,
-    isAlkalineUrine: isAlkalineUrine,
-    dosage: dosage,
-  );
 
   entries.add(entry);
   await sortEntries();
