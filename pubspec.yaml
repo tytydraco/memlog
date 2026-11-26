@@ -1,0 +1,21 @@
+name: memlog
+description: "Memantine blood level logging."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  launcher_icons: ^0.16.0
+  very_good_analysis: ^11.0.0
+
+flutter:
+  uses-material-design: true
