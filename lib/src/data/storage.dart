@@ -106,3 +106,9 @@ Future<bool> clipboardImport() async {
     return false;
   }
 }
+
+/// Delete all entries.
+Future<void> deleteAllEntries() async {
+  entries.clear();
+  await saveEntries();
+}
