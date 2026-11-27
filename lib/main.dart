@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:memlog/src/data/storage.dart';
 import 'package:memlog/src/screens/home/screen_home.dart';
+import 'package:memlog/src/screens/settings/screen_settings.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initialize();
   runApp(const Memlog());
 }
 
@@ -16,15 +19,17 @@ class Memlog extends StatelessWidget {
     return MaterialApp(
       title: 'memlog',
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.green)),
-      home: FutureBuilder(
-        future: initialize(),
-        builder: (context, asyncSnapshot) {
-          if (asyncSnapshot.connectionState == ConnectionState.done) {
-            return const ScreenHome();
-          } else {
-            return const CircularProgressIndicator();
-          }
-        },
+      home: const DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          bottomNavigationBar: TabBar(
+            tabs: [
+              Tab(text: 'Entries', icon: Icon(Icons.schedule)),
+              Tab(text: 'Settings', icon: Icon(Icons.settings)),
+            ],
+          ),
+          body: TabBarView(children: [ScreenHome(), ScreenSettings()]),
+        ),
       ),
     );
   }

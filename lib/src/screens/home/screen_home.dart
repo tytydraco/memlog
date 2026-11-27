@@ -101,49 +101,57 @@ class _ScreenHomeState extends State<ScreenHome> {
 
   @override
   Widget build(BuildContext context) {
-    final currentBloodLevel = calculateBloodLevel().round();
-    final titleText = '${currentBloodLevel}mg';
+    return FutureBuilder(
+      future: calculateBloodLevel(),
+      builder: (context, asyncSnapshot) {
+        if (asyncSnapshot.connectionState != ConnectionState.done) {
+          return const CircularProgressIndicator();
+        }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(titleText),
-        actions: [
-          IconButton(
-            onPressed: _clipboardExport,
-            icon: const Icon(Icons.upload),
+        final titleText = '${asyncSnapshot.data!.round()}mg';
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(titleText),
+            actions: [
+              IconButton(
+                onPressed: _clipboardExport,
+                icon: const Icon(Icons.upload),
+              ),
+              IconButton(
+                onPressed: _clipboardImport,
+                icon: const Icon(Icons.download),
+              ),
+              IconButton(
+                onPressed: _deleteAllEntries,
+                icon: const Icon(Icons.delete_sweep),
+              ),
+            ],
           ),
-          IconButton(
-            onPressed: _clipboardImport,
-            icon: const Icon(Icons.download),
+          floatingActionButton: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: 12,
+            children: [
+              FloatingActionButton(
+                onPressed: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(builder: (_) => const ScreenAdd()),
+                  );
+                  setState(() {});
+                },
+                child: const Icon(Icons.add),
+              ),
+            ],
           ),
-          IconButton(
-            onPressed: _deleteAllEntries,
-            icon: const Icon(Icons.delete_sweep),
+          body: ListView.separated(
+            itemBuilder: (context, index) => _buildEntryWidget(entries[index]),
+            separatorBuilder: (_, _) => const Divider(),
+            itemCount: entries.length,
           ),
-        ],
-      ),
-      floatingActionButton: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        spacing: 12,
-        children: [
-          FloatingActionButton(
-            onPressed: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute<void>(builder: (_) => const ScreenAdd()),
-              );
-              setState(() {});
-            },
-            child: const Icon(Icons.add),
-          ),
-        ],
-      ),
-      body: ListView.separated(
-        itemBuilder: (context, index) => _buildEntryWidget(entries[index]),
-        separatorBuilder: (_, _) => const Divider(),
-        itemCount: entries.length,
-      ),
+        );
+      },
     );
   }
 }

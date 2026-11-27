@@ -3,10 +3,13 @@ import 'dart:math' as math;
 import 'package:memlog/src/data/storage.dart';
 
 /// Returns the current blood level of memantine given all logged entries.
-double calculateBloodLevel() {
+Future<double> calculateBloodLevel() async {
+  final halfLife = await getHalfLife();
+  final alkalineFactor = await getAlkalineFactor();
+
   final nowMs = DateTime.now().millisecondsSinceEpoch;
-  const baseHalfLifeMs = 80 * 60 * 60 * 1000.0;
-  const alkalineMultiplier = 0.2; // 80% clearance reduction -> 20% clearance
+  final baseHalfLifeMs = halfLife * 60 * 60 * 1000.0;
+  final alkalineMultiplier = (100 - alkalineFactor) / 100;
 
   var total = 0.0;
 

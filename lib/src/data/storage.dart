@@ -113,3 +113,27 @@ Future<void> deleteAllEntries() async {
   entries.clear();
   await saveEntries();
 }
+
+/// Get the memantine half life.
+Future<double> getHalfLife() async {
+  await initialize();
+  return sharedPreferences!.getDouble('half_life') ?? 80;
+}
+
+/// Set the memantine half life.
+Future<void> setHalfLife(double halfLife) async {
+  await initialize();
+  await sharedPreferences!.setDouble('half_life', halfLife);
+}
+
+/// Get the memantine alkaline urine pH clearance reduction factor.
+Future<double> getAlkalineFactor() async {
+  await initialize();
+  return sharedPreferences!.getDouble('alkaline_factor') ?? 80;
+}
+
+/// Set the memantine alkaline urine pH clearance reduction factor.
+Future<void> setAlkalineFactor(double factor) async {
+  await initialize();
+  await sharedPreferences!.setDouble('alkaline_factor', factor);
+}
