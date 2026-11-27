@@ -5,18 +5,28 @@ import 'package:memlog/src/model/model_entry.dart';
 /// Screen for adding a new entry.
 class ScreenAdd extends StatefulWidget {
   /// Creates a new [ScreenAdd].
-  const new({super.key});
+  const new({this.entry, super.key});
+
+  /// The starting [ModelEntry].
+  final ModelEntry? entry;
 
   @override
   State<ScreenAdd> createState() => _ScreenAddState();
 }
 
 class _ScreenAddState extends State<ScreenAdd> {
-  DateTime _timestamp = DateTime.now();
-  final _controller = TextEditingController();
+  late DateTime _timestamp = widget.entry != null
+      ? DateTime.fromMillisecondsSinceEpoch(
+          widget.entry!.millisecondsSinceEpoch,
+        )
+      : DateTime.now();
+  late final _controller = TextEditingController(
+    text: widget.entry?.dosage.toString(),
+  );
   final _formKey = GlobalKey<FormState>();
-  var _isAlkalineUrine = false;
-  
+  late bool _isAlkalineUrine =
+      widget.entry != null && widget.entry!.isAlkalineUrine;
+
   Future<void> _pickTimestamp() async {
     final pickedDate = await showDatePicker(
       context: context,
@@ -55,6 +65,12 @@ class _ScreenAddState extends State<ScreenAdd> {
       isAlkalineUrine: _isAlkalineUrine,
       dosage: dosage,
     );
+
+    if (widget.entry != null) {
+      await deleteEntry(
+        millisecondsSinceEpoch: widget.entry!.millisecondsSinceEpoch,
+      );
+    }
 
     await addEntry(entry);
 

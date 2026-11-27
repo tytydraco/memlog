@@ -81,7 +81,7 @@ class _ScreenHomeState extends State<ScreenHome> {
     return ListTile(
       title: Text(timestamp.toString()),
       subtitle: Text(subtitleText),
-
+      onTap: () async => await _openAdd(entry: entry),
       trailing: IconButton(
         onPressed: () async {
           final confirm = await dialogConfirm(
@@ -100,10 +100,10 @@ class _ScreenHomeState extends State<ScreenHome> {
     );
   }
 
-  Future<void> _openAdd() async {
+  Future<void> _openAdd({ModelEntry? entry}) async {
     await Navigator.push(
       context,
-      MaterialPageRoute<void>(builder: (_) => const ScreenAdd()),
+      MaterialPageRoute<void>(builder: (_) => ScreenAdd(entry: entry)),
     );
     setState(() {});
   }
