@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:memlog/src/data/storage.dart';
 import 'package:memlog/src/model/model_entry.dart';
 import 'package:memlog/src/screens/add/screen_add.dart';
+import 'package:memlog/src/screens/settings/screen_settings.dart';
 import 'package:memlog/src/util/calculate_blood_level.dart';
 import 'package:memlog/src/util/dialog_confirm.dart';
 
@@ -99,6 +100,22 @@ class _ScreenHomeState extends State<ScreenHome> {
     );
   }
 
+  Future<void> _openAdd() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const ScreenAdd()),
+    );
+    setState(() {});
+  }
+
+  Future<void> _openSettings() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const ScreenSettings()),
+    );
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
@@ -126,6 +143,10 @@ class _ScreenHomeState extends State<ScreenHome> {
                 onPressed: _deleteAllEntries,
                 icon: const Icon(Icons.delete_sweep),
               ),
+              IconButton(
+                onPressed: _openSettings,
+                icon: const Icon(Icons.settings),
+              ),
             ],
           ),
           floatingActionButton: Column(
@@ -134,13 +155,7 @@ class _ScreenHomeState extends State<ScreenHome> {
             spacing: 12,
             children: [
               FloatingActionButton(
-                onPressed: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(builder: (_) => const ScreenAdd()),
-                  );
-                  setState(() {});
-                },
+                onPressed: _openAdd,
                 child: const Icon(Icons.add),
               ),
             ],
