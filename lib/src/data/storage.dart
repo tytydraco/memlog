@@ -81,8 +81,9 @@ Future<void> clipboardExport() async {
 
   final entriesJson = entries.map((entry) => entry.toJson()).toList();
   final exportJson = jsonEncode(entriesJson);
+  final encoded = base64Encode(utf8.encode(exportJson));
 
-  await Clipboard.setData(ClipboardData(text: exportJson));
+  await Clipboard.setData(ClipboardData(text: encoded));
 }
 
 /// Import entries from clipboard.
@@ -90,9 +91,9 @@ Future<bool> clipboardImport() async {
   await initialize();
 
   final clipboardData = await Clipboard.getData('text/plain');
-  final exportJson = clipboardData?.text;
-
-  if (exportJson == null) return false;
+  if (clipboardData == null || clipboardData.text == null) return false;
+  final encoded = clipboardData.text;
+  final exportJson = utf8.decode(base64Decode(encoded!));
 
   try {
     final entriesJson = (jsonDecode(exportJson) as List<dynamic>)
