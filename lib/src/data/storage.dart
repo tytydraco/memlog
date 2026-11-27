@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:memlog/src/model/model_entry.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -71,4 +72,37 @@ Future<void> deleteEntry({required int millisecondsSinceEpoch}) async {
 
   await sortEntries();
   await saveEntries();
+}
+
+/// Export entries to clipboard.
+Future<void> clipboardExport() async {
+  await initialize();
+  await sortEntries();
+
+  final entriesJson = entries.map((entry) => entry.toJson()).toList();
+  final exportJson = jsonEncode(entriesJson);
+
+  await Clipboard.setData(ClipboardData(text: exportJson));
+}
+
+/// Import entries from clipboard.
+Future<bool> clipboardImport() async {
+  await initialize();
+
+  final clipboardData = await Clipboard.getData('text/plain');
+  final exportJson = clipboardData?.text;
+
+  if (exportJson == null) return false;
+
+  try {
+    final entriesJson = (jsonDecode(exportJson) as List<dynamic>)
+        .cast<Map<String, dynamic>>();
+    final exportEntries = entriesJson.map(ModelEntry.fromJson).toList();
+    entries = exportEntries;
+
+    await saveEntries();
+    return true;
+  } on Exception catch (_) {
+    return false;
+  }
 }

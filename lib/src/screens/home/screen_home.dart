@@ -176,7 +176,6 @@ class _ScreenHomeState extends State<ScreenHome> {
 
       setState(() {});
     } finally {
-      // Let the dialog route finish tearing down before disposing the controller.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         controller.dispose();
       });
@@ -211,7 +210,49 @@ class _ScreenHomeState extends State<ScreenHome> {
     final titleText = '${currentBloodLevel}mg';
 
     return Scaffold(
-      appBar: AppBar(title: Text(titleText)),
+      appBar: AppBar(
+        title: Text(titleText),
+        actions: [
+          IconButton(
+            onPressed: () async {
+              await clipboardExport();
+              setState(() {});
+
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Exported to clipboard.')),
+                );
+              }
+            },
+            icon: const Icon(Icons.upload),
+          ),
+          IconButton(
+            onPressed: () async {
+              final success = await clipboardImport();
+
+              if (!success) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Failed to import from clipboard.'),
+                    ),
+                  );
+                }
+                return;
+              }
+
+              setState(() {});
+
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Imported from clipboard.')),
+                );
+              }
+            },
+            icon: const Icon(Icons.download),
+          ),
+        ],
+      ),
       floatingActionButton: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
