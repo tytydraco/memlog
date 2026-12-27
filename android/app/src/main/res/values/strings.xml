@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Blood level</string>
+    <string name="widget_description">Blood level history</string>
+    <string name="widget_no_entries">No entries</string>
+</resources>

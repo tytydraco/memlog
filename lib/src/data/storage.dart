@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:memlog/src/data/home_widget.dart';
 import 'package:memlog/src/model/model_entry.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -38,6 +39,7 @@ Future<void> saveEntries() async {
 
   await sortEntries();
   await sharedPreferences!.setStringList('entries', encodedEntries);
+  await updateHomeWidget();
 }
 
 /// Import saved entries from persistent storage.
@@ -51,6 +53,7 @@ Future<void> importEntries() async {
       .toList();
   entries = entriesJson.map(ModelEntry.fromJson).toList();
   await sortEntries();
+  await updateHomeWidget();
 }
 
 /// Add a memantine log entry.

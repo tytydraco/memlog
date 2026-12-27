@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:memlog/src/data/home_widget.dart';
 import 'package:memlog/src/data/storage.dart';
 import 'package:memlog/src/model/model_entry.dart';
 import 'package:memlog/src/screens/add/screen_add.dart';
@@ -124,6 +125,7 @@ class _ScreenHomeState extends State<ScreenHome> {
       context,
       MaterialPageRoute<void>(builder: (_) => const ScreenSettings()),
     );
+    await updateHomeWidget();
     setState(() {});
   }
 
