@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:memlog/src/data/storage.dart';
 import 'package:memlog/src/model/model_entry.dart';
 import 'package:memlog/src/screens/add/screen_add.dart';
+import 'package:memlog/src/screens/chart/screen_chart.dart';
+import 'package:memlog/src/screens/home/blood_level_card.dart';
 import 'package:memlog/src/screens/settings/screen_settings.dart';
+import 'package:memlog/src/util/blood_level_curve.dart';
 import 'package:memlog/src/util/calculate_blood_level.dart';
 import 'package:memlog/src/util/dialog_confirm.dart';
 
@@ -108,6 +111,14 @@ class _ScreenHomeState extends State<ScreenHome> {
     setState(() {});
   }
 
+  Future<void> _openChart(BloodLevelCurve curve) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => ScreenChart(curve: curve)),
+    );
+    setState(() {});
+  }
+
   Future<void> _openSettings() async {
     await Navigator.push(
       context,
@@ -119,13 +130,15 @@ class _ScreenHomeState extends State<ScreenHome> {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
-      future: calculateBloodLevel(),
+      future: loadBloodLevelCurve(),
       builder: (context, asyncSnapshot) {
         if (asyncSnapshot.connectionState != ConnectionState.done) {
           return const CircularProgressIndicator();
         }
 
-        final titleText = '${asyncSnapshot.data!.round()}mg';
+        final curve = asyncSnapshot.data!;
+        final level = curve.levelAt(DateTime.now().millisecondsSinceEpoch);
+        final titleText = '${level.round()}mg';
 
         return Scaffold(
           appBar: AppBar(
@@ -161,9 +174,15 @@ class _ScreenHomeState extends State<ScreenHome> {
             ],
           ),
           body: ListView.separated(
-            itemBuilder: (context, index) => _buildEntryWidget(entries[index]),
-            separatorBuilder: (_, _) => const Divider(),
-            itemCount: entries.length,
+            itemBuilder: (context, index) => index == 0
+                ? BloodLevelCard(
+                    curve: curve,
+                    onTap: () async => await _openChart(curve),
+                  )
+                : _buildEntryWidget(entries[index - 1]),
+            separatorBuilder: (_, index) =>
+                index == 0 ? const SizedBox.shrink() : const Divider(),
+            itemCount: entries.isEmpty ? 0 : entries.length + 1,
           ),
         );
       },
